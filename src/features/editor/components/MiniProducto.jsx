@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import InlineText from "../../../components/ui/InlineText";
 import MovableElement from "./MovableElement";
+import ImagenEscalable from "./ImagenEscalable";
 import { IMPREC } from "../../../config/editorTheme";
 
 // Contenido de un módulo: imagen, nombre, descripción y precio regular.
@@ -20,6 +21,9 @@ export default function MiniProducto({
   posImagen,
   posTexto,
   onPositionChange,
+  escalaImagen,
+  seleccionado = false,
+  escalaTexto,
 }) {
   const imgSrc = (imgOverride || producto?.imagen_url || producto?.imagen || "").trim();
   const [errorSrc, setErrorSrc] = useState(null);
@@ -70,7 +74,7 @@ export default function MiniProducto({
         boxSizing: "border-box",
         p: esHorizontal ? 0.8 : 0.4,
         gap: esHorizontal ? 0.5 : 0.3,
-        overflow: "hidden",
+        overflow: "visible",
       }}
     >
       {esVertical2x1 && <Box sx={{ flex: "0 0 5%" }} />}
@@ -94,21 +98,15 @@ export default function MiniProducto({
         }}
       >
         {imgSrc && !imgError ? (
-          <img
+          <ImagenEscalable
+            key={imgSrc}
             src={imgSrc}
-            crossOrigin="anonymous"
-            decoding="sync"
             alt={nombre || "Producto"}
+            escala={Number(escalaImagen) || 1}
+            activa={seleccionado}
+            posicion={posImagen}
+            onCommit={(v) => onPositionChange?.("escala_imagen", v)}
             onError={() => setErrorSrc(imgSrc)}
-            style={{
-              width: "100%",
-              height: "100%",
-              maxWidth: "100%",
-              maxHeight: "100%",
-              objectFit: "contain",
-              pointerEvents: "none",
-              userSelect: "none",
-            }}
           />
         ) : (
           <Box
@@ -135,6 +133,8 @@ export default function MiniProducto({
         disabled={!edicionLibre}
         defaultPosition={posTexto || { x: 0, y: 0 }}
         onPositionChange={(pos) => onPositionChange?.("pos_texto", pos)}
+        escala={Number(escalaTexto) || 1}
+        onScaleCommit={(v) => onPositionChange?.("escala_texto", v)}
         sx={{
           order: esHorizontal ? 1 : 2,
           flex: "none",

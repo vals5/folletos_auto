@@ -36,7 +36,6 @@ export default function FlyerEditor() {
     );
   }
 
-  // Datos y acciones que usan los componentes del canvas (ver useEditor()).
   const contexto = {
     flyer: editor.flyer,
     grid: editor.grid,

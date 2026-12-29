@@ -1,10 +1,10 @@
 import { Box } from "@mui/material";
 import { useDraggable } from "@dnd-kit/core";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import { CSS } from "@dnd-kit/utilities";
 import MiniProducto from "./MiniProducto";
 import PrecioStarburst from "./PrecioStarburst";
 import FooterUploader from "./FooterUploader";
-import LegalEditable from "./Legal";
 import { useEditor } from "../context/EditorContext";
 import { TAMANO_SIZE, FONDO_COLORS, BORDER_STYLES } from "../../../config/editorTheme";
 
@@ -13,10 +13,9 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
   const isFreeEdit = Boolean(modulo.edicion_libre);
 
   // Con edición libre activa se deshabilita el arrastre de la tarjeta en la grilla.
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } = useDraggable({
     id: modulo.id,
     data: { modulo },
-    disabled: isFreeEdit,
   });
 
   const colSpan = modulo.colSpan || 1;
@@ -27,6 +26,7 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
   const colStart = (pos % grid.cols) + 1;
 
   const style = {
+    position: "relative",
     transform: CSS.Translate.toString(transform),
     opacity: isDragging ? 0.8 : 1,
     gridColumn: `${colStart} / span ${colSpan}`,
@@ -34,11 +34,28 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
     zIndex: isDragging ? 50 : 10,
     width: "100%",
     height: "100%",
-    touchAction: "none",
     boxSizing: "border-box",
   };
 
-  const dragProps = isFreeEdit ? {} : { ...attributes, ...listeners };
+  // El módulo se mueve en la grilla SOLO desde esta manija; el resto queda para sus elementos.
+  const manija = (
+    <Box
+      ref={setActivatorNodeRef}
+      {...attributes}
+      {...listeners}
+      className="manija"
+      data-export-ignore="true"
+      aria-label="Mover módulo"
+      title="Mover módulo en la grilla"
+      sx={{
+        position: "absolute", top: 1, left: 1, zIndex: 130, width: 13, height: 13,
+        display: isSelected || isDragging ? "flex" : "none", alignItems: "center", justifyContent: "center",
+        bgcolor: "#1d4ed8", color: "#fff", borderRadius: "3px", cursor: "grab", touchAction: "none",
+      }}
+    >
+      <DragIndicatorIcon sx={{ fontSize: 11 }} />
+    </Box>
+  );
 
   const handleCardClick = (e) => {
     e.stopPropagation();
@@ -59,15 +76,15 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-end",
-          cursor: isFreeEdit ? "default" : "grab",
+          cursor: "default",
           border: "2px solid transparent",
           borderRadius: "4px",
         }}
-        {...dragProps}
         onClick={handleCardClick}
+        sx={{ "&:hover .manija": { display: "flex" } }}
       >
+        {manija}
         <FooterUploader />
-        <LegalEditable />
       </Box>
     );
   }
@@ -84,20 +101,22 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
   return (
     <Box
       ref={setNodeRef}
+      data-modulo
       style={{
         ...style,
         backgroundColor: bgColor,
         borderRadius: "4px",
         display: "flex",
         flexDirection: "column",
-        overflow: isFreeEdit ? "visible" : "hidden",
-        cursor: isFreeEdit ? "default" : "grab",
+        overflow: "hidden",
+        cursor: "default",
         position: "relative",
         border: borderStyle,
       }}
-      {...dragProps}
       onClick={handleCardClick}
+      sx={{ "&:hover .manija": { display: "flex" } }}
     >
+      {manija}
       <Box
         sx={{
             flex: 1,
@@ -121,9 +140,12 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
             descripcionOverride={modulo.descripcion_override}
             precioRegularOverride={modulo.precio_regular_override}
             textColor={textColor}
-            edicionLibre={isFreeEdit}
+            edicionLibre={isFreeEdit || isSelected}
             posImagen={modulo.pos_imagen}
             posTexto={modulo.pos_texto}
+            escalaImagen={modulo.escala_imagen}
+            seleccionado={isSelected}
+            escalaTexto={modulo.escala_texto}
             onPositionChange={handlePositionChange}
             colSpan={colSpan}
             rowSpan={rowSpan}
@@ -155,7 +177,9 @@ export default function SortableModuloCard({ modulo, isSelected, onClick }) {
         colSpan={colSpan}
         rowSpan={rowSpan}
         isBgRed={isBgRed}
-        edicionLibre={isFreeEdit}
+        edicionLibre={isFreeEdit || isSelected}
+        escala={modulo.escala_precio}
+        onScaleCommit={(v) => handlePositionChange("escala_precio", v)}
         posPrecio={modulo.pos_precio}
         onPositionChange={(nuevaPos) => handlePositionChange("pos_precio", nuevaPos)}
       />

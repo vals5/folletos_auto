@@ -1,8 +1,6 @@
 import { ToggleButtonGroup, ToggleButton } from "@mui/material";
 import { neutral, radius, shadow, semantic } from "../../theme/tokens";
 
-// Selector de 2–4 opciones excluyentes (reemplaza a los ToggleButtonGroup sueltos).
-// tone="primary" (azul) o "success" (verde, para modos activos como la edición libre).
 export default function SegmentedControl({ value, onChange, options, tone = "primary", sx }) {
   const accent = tone === "success" ? semantic.success.dark : "primary.main";
 

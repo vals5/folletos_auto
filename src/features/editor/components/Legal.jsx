@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { useEditor } from "../context/EditorContext";
+import Tiradores from "./Tiradores";
 import { IMPREC } from "../../../config/editorTheme";
 
 export default function LegalEditable() {
@@ -8,6 +9,8 @@ export default function LegalEditable() {
   const legal = flyer?.legal || "";
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const [temporal, setTemporal] = useState(null);
+  const escala = temporal ?? (Number(flyer?.legal_escala) || 1);
 
   const startEditing = () => {
     setDraft(legal); // siempre se parte del texto actual (puede haberse editado en otra página)
@@ -20,7 +23,7 @@ export default function LegalEditable() {
   };
 
   return (
-    <Box sx={{ bgcolor: "rgba(0,0,0,0.03)", borderRadius: "2px", p: 0.3, mt: "auto", width: "100%", boxSizing: "border-box" }}>
+    <Box sx={{ position: "relative", "& .tiradores": { display: "none" }, "&:hover .tiradores, &:active .tiradores": { display: "block" }, bgcolor: "rgba(0,0,0,0.03)", borderRadius: "2px", p: 0.3, mt: "auto", width: "100%", boxSizing: "border-box" }}>
       {editing ? (
         <textarea
           value={draft}
@@ -50,7 +53,7 @@ export default function LegalEditable() {
           onClick={startEditing}
           sx={{
             ...IMPREC.legal,
-            fontSize: "9pt",
+            fontSize: `${9 * escala}pt`,
             lineHeight: 1,
             cursor: "text",
             textAlign: "center",
@@ -61,6 +64,20 @@ export default function LegalEditable() {
         >
           {legal || <em data-export-ignore="true" style={{ fontStyle: "italic", opacity: 0.35 }}>Editar legal</em>}
         </Typography>
+      )}
+      {!editing && legal && (
+        <div className="tiradores" data-export-ignore="true">
+          <Tiradores
+            escala={escala}
+            min={0.4}
+            max={1.2}
+            onChange={setTemporal}
+            onCommit={async (v) => {
+              await onFlyerUpdate("legal_escala", v);
+              setTemporal(null);
+            }}
+          />
+        </div>
       )}
     </Box>
   );

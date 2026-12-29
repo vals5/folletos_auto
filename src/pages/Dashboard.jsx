@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { Box, Typography, Button, Card, CardContent, Grid, Skeleton, Chip, IconButton, Tooltip, CardActionArea } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Button,
+  Card,
+  CardContent,
+  Grid,
+  Skeleton,
+  Chip,
+  IconButton,
+  Tooltip,
+  CardActionArea,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
@@ -28,9 +40,7 @@ export default function Dashboard() {
       const flyer = await create.mutateAsync(payload);
       setIsModalOpen(false);
       navigate(`/editor/${flyer.id}`);
-    } catch {
-      // el error ya se muestra con notify desde el hook
-    }
+    } catch {}
   };
 
   const handleConfirmDelete = async () => {
@@ -38,9 +48,7 @@ export default function Dashboard() {
     try {
       await remove.mutateAsync(aBorrar.id);
       setABorrar(null);
-    } catch {
-      // el error ya se muestra con notify desde el hook
-    }
+    } catch {}
   };
 
   const nuevoBtn = (
@@ -74,8 +82,16 @@ export default function Dashboard() {
               ))
             : flyers.map((flyer) => (
                 <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={flyer.id}>
-                  <Card sx={{ transition: "box-shadow 0.2s, transform 0.2s", "&:hover": { boxShadow: 3, transform: "translateY(-2px)" } }}>
-                    <CardActionArea onClick={() => navigate(`/editor/${flyer.id}`)} aria-label={`Abrir ${flyer.nombre}`}>
+                  <Card
+                    sx={{
+                      transition: "box-shadow 0.2s, transform 0.2s",
+                      "&:hover": { boxShadow: 3, transform: "translateY(-2px)" },
+                    }}
+                  >
+                    <CardActionArea
+                      onClick={() => navigate(`/editor/${flyer.id}`)}
+                      aria-label={`Abrir ${flyer.nombre}`}
+                    >
                       <Box
                         sx={{
                           height: 150,
@@ -101,13 +117,26 @@ export default function Dashboard() {
                           {flyer.created_at ? `Creado el ${formatFecha(flyer.created_at)}` : " "}
                         </Typography>
                         <Box display="flex" gap={0.75} flexWrap="wrap" mt={1.25}>
-                          <Chip label={`${flyer.width}×${flyer.height}`} size="small" sx={{ bgcolor: "neutral.100", color: "text.secondary" }} />
-                          <Chip label="Imprecionante" size="small" sx={{ bgcolor: "warning.light", color: "warning.dark" }} />
+                          <Chip
+                            label={`${flyer.width}×${flyer.height}`}
+                            size="small"
+                            sx={{ bgcolor: "neutral.100", color: "text.secondary" }}
+                          />
+                          <Chip
+                            label="Imprecionante"
+                            size="small"
+                            sx={{ bgcolor: "warning.light", color: "warning.dark" }}
+                          />
                         </Box>
                       </CardContent>
                     </CardActionArea>
                     <Box display="flex" gap={1} px={2} pb={2}>
-                      <Button fullWidth variant="contained" size="small" onClick={() => navigate(`/editor/${flyer.id}`)}>
+                      <Button
+                        fullWidth
+                        variant="contained"
+                        size="small"
+                        onClick={() => navigate(`/editor/${flyer.id}`)}
+                      >
                         Editar
                       </Button>
                       <Tooltip title="Eliminar folleto">
@@ -115,7 +144,12 @@ export default function Dashboard() {
                           size="small"
                           aria-label={`Eliminar ${flyer.nombre}`}
                           onClick={() => setABorrar(flyer)}
-                          sx={{ border: "1px solid", borderColor: "divider", color: "text.secondary", "&:hover": { color: "error.main", borderColor: "error.main", bgcolor: "error.light" } }}
+                          sx={{
+                            border: "1px solid",
+                            borderColor: "divider",
+                            color: "text.secondary",
+                            "&:hover": { color: "error.main", borderColor: "error.main", bgcolor: "error.light" },
+                          }}
                         >
                           <DeleteOutlineIcon fontSize="small" />
                         </IconButton>

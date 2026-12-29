@@ -1,6 +1,5 @@
 import { Box, Typography } from "@mui/material";
 
-// Encabezado estándar de cada pantalla: título + descripción a la izquierda, acción a la derecha.
 export default function PageHeader({ title, subtitle, action }) {
   return (
     <Box

@@ -111,7 +111,7 @@ export default function PropertiesPanel({ modulo, onUpdate, onDuplicate }) {
 
   const handleResetPositions = () => {
     if (!modulo) return;
-    onUpdate(modulo.id, { pos_imagen: null, pos_texto: null, pos_precio: null });
+    onUpdate(modulo.id, { pos_imagen: null, pos_texto: null, pos_precio: null, escala_imagen: 1, escala_texto: 1, escala_precio: 1 });
   };
 
   const handleImageUpload = (e) => {

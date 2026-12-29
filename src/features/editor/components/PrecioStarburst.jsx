@@ -20,6 +20,8 @@ export default function PrecioStarburst({
   edicionLibre = false,
   posPrecio,
   onPositionChange,
+  escala,
+  onScaleCommit,
 }) {
   const baseWidth = (size?.width || 100) * 0.5;
 
@@ -44,7 +46,7 @@ export default function PrecioStarburst({
   const posicion = posPrecio && typeof posPrecio.x === "number" ? posPrecio : posicionPorDefecto;
 
   return (
-    <MovableElement defaultPosition={posicion} isAbsolute disabled={!edicionLibre} onPositionChange={onPositionChange}>
+    <MovableElement defaultPosition={posicion} isAbsolute disabled={!edicionLibre} onPositionChange={onPositionChange} escala={Number(escala) || 1} onScaleCommit={onScaleCommit}>
       <Box
         sx={{
           width: starSize,

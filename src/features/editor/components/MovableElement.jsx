@@ -1,5 +1,17 @@
 import { useState, useRef } from "react";
 import { Box } from "@mui/material";
+import Tiradores from "./Tiradores";
+
+// Escala máxima para que el elemento, creciendo desde su centro, no salga del módulo.
+function maximoEnModulo(el, escala) {
+  const m = el.closest("[data-modulo]")?.getBoundingClientRect();
+  if (!m) return 2.5;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const factor = Math.min((2 * Math.min(cx - m.left, m.right - cx)) / r.width, (2 * Math.min(cy - m.top, m.bottom - cy)) / r.height);
+  return Math.max(escala, Math.min(2.5, escala * factor));
+}
 
 // Elemento arrastrable dentro de un módulo (modo "edición libre").
 // Llama a onPositionChange({x, y}) al soltar, para que el padre guarde la posición.
@@ -10,7 +22,11 @@ export default function MovableElement({
   sx = {},
   disabled = false,
   onPositionChange,
+  escala = 1,
+  onScaleCommit, // si se pasa, el elemento muestra esquinas para escalarlo
 }) {
+  const [temporal, setTemporal] = useState(null);
+  const actual = temporal ?? escala;
   const [pos, setPos] = useState(defaultPosition);
   const [prevDefault, setPrevDefault] = useState({ x: defaultPosition.x, y: defaultPosition.y });
 
@@ -37,6 +53,12 @@ export default function MovableElement({
     const startMouse = { x: e.clientX, y: e.clientY };
     const startPos = { ...pos };
 
+    // Cuánto se puede mover sin salirse del módulo (en px de pantalla).
+    const el = e.currentTarget;
+    const m = el.closest("[data-modulo]")?.getBoundingClientRect();
+    const t = (el.querySelector("[data-marco]") || el).getBoundingClientRect();
+    const limitar = (v, a, b) => Math.min(Math.max(a, b), Math.max(Math.min(a, b), v));
+
     const onPointerMove = (ev) => {
       if (Math.abs(ev.clientX - startMouse.x) > 3 || Math.abs(ev.clientY - startMouse.y) > 3) {
         dragging.current = true;
@@ -45,8 +67,8 @@ export default function MovableElement({
       ev.stopPropagation();
 
       const next = {
-        x: startPos.x + (ev.clientX - startMouse.x) / scale,
-        y: startPos.y + (ev.clientY - startMouse.y) / scale,
+        x: startPos.x + (m ? limitar(ev.clientX - startMouse.x, m.left - t.left, m.right - t.right) : ev.clientX - startMouse.x) / scale,
+        y: startPos.y + (m ? limitar(ev.clientY - startMouse.y, m.top - t.top, m.bottom - t.bottom) : ev.clientY - startMouse.y) / scale,
       };
       latest.current = next;
       setPos(next);
@@ -65,8 +87,8 @@ export default function MovableElement({
   };
 
   const styleProps = isAbsolute
-    ? { position: "absolute", left: pos.x, top: pos.y, zIndex: 99 }
-    : { transform: `translate(${pos.x}px, ${pos.y}px)`, position: "relative", zIndex: 50 };
+    ? { position: "absolute", left: pos.x, top: pos.y, transform: `scale(${actual})`, zIndex: 99 }
+    : { transform: `translate(${pos.x}px, ${pos.y}px) scale(${actual})`, position: "relative", zIndex: 50 };
 
   return (
     <Box
@@ -83,6 +105,18 @@ export default function MovableElement({
       }}
     >
       {children}
+      {!disabled && onScaleCommit && (
+        <Tiradores
+          escala={actual}
+          min={0.5}
+          max={maximoEnModulo}
+          onChange={setTemporal}
+          onCommit={async (v) => {
+            await onScaleCommit(v);
+            setTemporal(null);
+          }}
+        />
+      )}
     </Box>
   );
 }
